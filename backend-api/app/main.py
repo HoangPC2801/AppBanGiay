@@ -45,3 +45,4 @@ app.include_router(fcm.router)
 @app.get("/")
 def home():
     return {"message": "API HoangShoes đang chạy. Truy cập /docs để xem tài liệu."}
+# test ci
