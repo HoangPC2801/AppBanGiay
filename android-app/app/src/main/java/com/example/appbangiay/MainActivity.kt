@@ -684,5 +684,3 @@ fun AppNavigation(
 
     }
 }
-
-# test ci
