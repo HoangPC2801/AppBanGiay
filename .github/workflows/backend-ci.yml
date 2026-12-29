@@ -2,10 +2,10 @@ name: Backend API CI
 
 on:
   push:
-    branches: [ main, develop ]
+    branches: [ main, develop, 'week-*' ]
     paths: [ 'backend-api/**' ]
   pull_request:
-    branches: [ main ]
+    branches: [ main, 'week-*' ]
     paths: [ 'backend-api/**' ]
 
 jobs:

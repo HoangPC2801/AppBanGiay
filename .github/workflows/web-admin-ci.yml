@@ -2,10 +2,10 @@ name: Web Admin CI
 
 on:
   push:
-    branches: [ main, develop ]
+    branches: [ main, develop, 'week-*' ]
     paths: [ 'web-admin/**' ]
   pull_request:
-    branches: [ main ]
+    branches: [ main, 'week-*' ]
     paths: [ 'web-admin/**' ]
 
 jobs:
