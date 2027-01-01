@@ -1,5 +1,6 @@
 package com.example.appbangiay.ui.cart
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -7,7 +8,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.*
@@ -22,6 +23,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.example.appbangiay.ui.formatTien
 import com.example.appbangiay.database.GioHangDao
 import com.example.appbangiay.model.GioHang
 import kotlinx.coroutines.launch
@@ -59,7 +61,7 @@ fun ManHinhGioHang(
                     hinhAnh = spMoi.hinhAnh
                 )
             } catch (e: Exception) {
-                e.printStackTrace()
+                Log.e("GioHang", "Không cập nhật được sản phẩm ${item.maGiay}", e)
             }
         }
     }
@@ -81,7 +83,7 @@ fun ManHinhGioHang(
             ) {
                 IconButton(onClick = quayLai) {
                     Icon(
-                        imageVector = Icons.Default.ArrowBack,
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = "Quay lại",
                         tint = Color.Black
                     )
@@ -120,7 +122,7 @@ fun ManHinhGioHang(
                         )
 
                         Text(
-                            text = "${formatMoneyCart(tongTien)}đ",
+                            text = "${formatTien(tongTien)}đ",
                             color = Color(0xFF064C8C),
                             fontSize = 22.sp,
                             fontWeight = FontWeight.Bold
@@ -314,7 +316,7 @@ fun CartItemCard(
                     Spacer(modifier = Modifier.height(10.dp))
 
                     Text(
-                        text = "${formatMoneyCart(item.giaTien)}đ",
+                        text = "${formatTien(item.giaTien)}đ",
                         color = Color(0xFF064C8C),
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold
@@ -351,8 +353,4 @@ fun CartItemCard(
             }
         }
     }
-}
-
-fun formatMoneyCart(value: Float): String {
-    return "%,.0f".format(value).replace(",", ".")
 }
