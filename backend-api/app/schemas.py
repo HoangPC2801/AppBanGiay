@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field
 from typing import List, Optional
 from datetime import datetime
 
@@ -54,7 +54,7 @@ class ProductBase(BaseModel):
     category: Optional[str] = None
     category_id: Optional[int] = None
 
-    created_at: Optional[datetime] = datetime.now()
+    created_at: Optional[datetime] = Field(default_factory=datetime.utcnow)
 
     brand: Optional[str] = None
     color: Optional[str] = None
