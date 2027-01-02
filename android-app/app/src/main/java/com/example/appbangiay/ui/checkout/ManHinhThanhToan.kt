@@ -6,7 +6,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.LocalShipping
 import androidx.compose.material.icons.filled.LocationOn
@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.NoteAlt
 import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -24,6 +25,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.example.appbangiay.ui.formatTien
 import com.example.appbangiay.model.GioHang
 import com.example.appbangiay.viewmodel.ThanhToanViewModel
 import androidx.compose.foundation.clickable
@@ -52,8 +54,8 @@ fun ManHinhThanhToan(
 
 
 
-    var ghiChu by remember { mutableStateOf("") }
-    var phuongThuc by remember { mutableStateOf("COD") }
+    var ghiChu by rememberSaveable { mutableStateOf("") }
+    var phuongThuc by rememberSaveable { mutableStateOf("COD") }
 
     val danhSachGioHang by viewModel.danhSachGioHang.collectAsState(initial = emptyList())
 
@@ -79,9 +81,12 @@ fun ManHinhThanhToan(
     val tenTaiKhoan = "PHAM CONG HOANG"
     val noiDungCK = "THANH TOAN DON ${maDonHang ?: ""}"
 
+    // Lưu số tiền lúc đặt hàng, vì giỏ bị xóa sau khi đặt
+    var tienCanChuyen by rememberSaveable { mutableStateOf(0f) }
+
     val vietQrUrl =
         "https://img.vietqr.io/image/$bankId-$soTaiKhoan-compact2.png" +
-                "?amount=${tongThanhToan.toInt()}" +
+                "?amount=${tienCanChuyen.toInt()}" +
                 "&addInfo=${Uri.encode(noiDungCK)}" +
                 "&accountName=${Uri.encode(tenTaiKhoan)}"
 
@@ -203,7 +208,7 @@ fun ManHinhThanhToan(
     if (hienManHinhQR) {
         ManHinhQuetMaThanhToan(
             maDonTam = maDonHang ?: 0,
-            tongTien = tongThanhToan,
+            tongTien = tienCanChuyen,
             qrUrl = vietQrUrl,
             noiDungCK = noiDungCK,
             onToiDaThanhToan = {
@@ -228,7 +233,7 @@ fun ManHinhThanhToan(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = quayVeTrangChu) {
-                    Icon(Icons.Default.ArrowBack, contentDescription = "Quay lại")
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Quay lại")
                 }
 
                 Text(
@@ -245,19 +250,8 @@ fun ManHinhThanhToan(
         bottomBar = {
             Button(
                 onClick = {
-                    if (diaChi.isBlank() || diaChi == "Chưa có địa chỉ") return@Button
 
-                    if (phuongThuc == "BANK_TRANSFER") {
-                        viewModel.thucHienDatHang(
-                            maNguoiDung = 1,
-                            diaChi = diaChi,
-                            phuongThucThanhToan = "BANK_TRANSFER",
-                            danhSachDatHang = danhSach,
-                            ghiChu = ghiChu,
-                            xoaGioHangSauKhiDat = !laMuaNgay
-                        )
-                        return@Button
-                    }
+                    tienCanChuyen = tongThanhToan
 
                     viewModel.thucHienDatHang(
                         maNguoiDung = 1,
@@ -508,14 +502,14 @@ fun ManHinhThanhToan(
                     )
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        SummaryRow("Tạm tính", "${formatMoneyCheckout(tamTinh)}đ")
+                        SummaryRow("Tạm tính", "${formatTien(tamTinh)}đ")
                         SummaryRow("Phí vận chuyển", "Miễn phí")
 
                         Spacer(modifier = Modifier.height(10.dp))
 
                         SummaryRow(
                             "Tổng thanh toán",
-                            "${formatMoneyCheckout(tongThanhToan)}đ",
+                            "${formatTien(tongThanhToan)}đ",
                             big = true
                         )
                     }
@@ -566,7 +560,7 @@ fun CheckoutProductItem(item: GioHang) {
             )
 
             Text(
-                text = "${formatMoneyCheckout(item.giaTien)}đ",
+                text = "${formatTien(item.giaTien)}đ",
                 color = Color(0xFF064C8C),
                 fontWeight = FontWeight.Bold,
                 fontSize = 15.sp
@@ -710,7 +704,7 @@ fun ManHinhQuetMaThanhToan(
                     Spacer(modifier = Modifier.height(14.dp))
 
                     Text(
-                        text = "${formatMoneyCheckout(tongTien)}đ",
+                        text = "${formatTien(tongTien)}đ",
                         color = Color(0xFFE53935),
                         fontSize = 30.sp,
                         fontWeight = FontWeight.ExtraBold
@@ -803,8 +797,4 @@ fun ManHinhQuetMaThanhToan(
             }
         }
     }
-}
-
-fun formatMoneyCheckout(value: Float): String {
-    return "%,.0f".format(value).replace(",", ".")
 }
